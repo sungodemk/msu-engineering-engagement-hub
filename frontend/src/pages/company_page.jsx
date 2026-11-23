@@ -334,7 +334,7 @@ function CompanyPage() {
             const { pdf } = await import('@react-pdf/renderer');
             const { default: CompanyReport } = await import('../components/CompanyReport.jsx');
             const blob = await pdf(<CompanyReport company={company} owner={portfolio?.owner}
-                c_contacts={contact_people} activities={combinedActivities} 
+                c_contacts={contact_people} activities={sortedActivities} 
                 capstones={capsTeams} research_awards={allResearchAwards} />).toBlob();
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
