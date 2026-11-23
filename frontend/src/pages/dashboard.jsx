@@ -5,6 +5,7 @@ import { apiFetch } from '../api';
 import '../css/dashboard.css';
 import Temporal from '../graphs/temporal';
 import RelationshipGraph from '../graphs/relationship';
+import UpcomingEvents from "../components/UpcomingEvents.jsx";
 
 const MAX_SELECTED = 6
 // ONE COLOR PER COMPANY SO WE CAN DIFFERENCIATE BETWEEN THEM ON THE GRAPHS LATER 
@@ -126,6 +127,18 @@ function Dashboard() {
                     <span className='db-badge'>{selected.length}/{companies.length}</span>
                 </button>        
             </div>
+
+            <UpcomingEvents
+                events={allActivities.map((a) => ({
+                key: `${a.companyId}-${a.id}`,
+                date: a.occurred_on,
+                type: a.activity_type,
+                subType: a.sub_type,
+                notes: a.notes,
+                status: a.status,
+                companyName: a.companyName,
+                }))}
+            />
 
             {selectedCompanies.length > 0 && (
                 <div className='db-legend'>

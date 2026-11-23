@@ -9,6 +9,7 @@ import Temporal from '../graphs/temporal'
 import FollowButton from '../components/FollowButton.jsx';
 import EditEntityButton from '../components/EditEntityButton.jsx';
 import RelationshipGraph from '../graphs/relationship.jsx';
+import UpcomingEvents from "../components/UpcomingEvents.jsx";
 import { API_BASE } from '../api.js';
 
 function CompanyPage() {
@@ -460,6 +461,17 @@ function CompanyPage() {
                     </div>
                 </div>
             </div>
+            <UpcomingEvents
+                events={combinedActivities.map((a) => ({
+                    key: `${a.act_data}-${a.id}`,
+                    date: a.activity_occurred_on,
+                    type: a.activity_type,
+                    subType: a.activity_sub_type,
+                    notes: a.activity_notes,
+                    status: a.activity_status,
+                }))}
+            />
+
             <div className='inbound_outbound_section'>
                 
                 <div className='inbound_box'>
