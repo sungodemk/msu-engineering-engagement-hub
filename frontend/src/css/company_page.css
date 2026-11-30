@@ -719,9 +719,7 @@
     color: black;
     text-align: left;
     font-weight: bold;
-    position: relative;
-    top: 2vh;
-    left: 1vw;
+    padding: 17px 20px;
 }
 
 .award_id_title {
@@ -941,7 +939,7 @@
     }
 
     .company-page {
-        display: flex;
+        display: block;
         max-width: none;
         width: 100%;
         left: 0vw;
@@ -956,7 +954,7 @@
     .inbound_outbound_section, .activity_box,
     .msu_task_box, .research_award_box, 
     .contacts_box, .caps_box, 
-    .temporal_graph_box { display: flex; width: 100%; 
+    .temporal_graph_box { width: 100%; 
         margin-left: 0;
         margin-right: 0;
         box-sizing: border-box;
@@ -990,14 +988,15 @@
         border: 1px solid #cccccc;
     }
 
-    .inbound_box, .outbound_box, .research_award_box {
+    .inbound_box, .outbound_box {
         flex-grow: 1;
         flex-basis: auto;
         left: 0vw;
         border: 1px solid #cccccc;
+        display: block;
     }
 
-    .inbound_title_box, .outbound_title_box, .research_award_title_box {
+    .inbound_title_box, .outbound_title_box {
         width: 100%;
         height: auto;
         box-sizing: border-box;
@@ -1017,8 +1016,11 @@
     }
 
     .research_award_box {
-        width: 100%;
+        display: block;
+        width: auto;
+        height: auto;
         box-sizing: border-box;
+        margin-bottom: 12px;
     }
     .research_award_title_box {
         width: 100%;
