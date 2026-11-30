@@ -90,6 +90,34 @@ function TemporalPage() {
         image.src = url;
     }
 
+    function textFix(value) {
+        if (value === null || value === undefined) {
+            return '';
+        }
+        const text = String(value);
+
+        // if the text contains a comma, double quote, or newline, wrap it in double quotes to preserve the CSV format
+        if (text.includes(',') || text.includes('"') || text.includes('\n')) {
+            return `"${text.replaceAll('"', '""')}"`;
+        }
+        return text;
+    }
+
+    function exportCSV() {
+        const columns = ['occurred_on', 'ended_on', 'activity_type', 'sub_type', 'amount', 'status', 'notes'];
+        const rows = activities.map(a => columns.map(c => textFix(a[c])).join(','));
+        const csv = [columns.join(','), ...rows].join('\n');
+
+        // using \ufeff so accents and dashes in notes display correctly in Excel
+        const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `${company.display_name} activities.csv`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+    }
+
+
     // Prevent exports with no data
     const canExport = selectedId && activities.length > 0;
 
@@ -105,6 +133,9 @@ function TemporalPage() {
 
                     <button className="export-btn" onClick={exportPDF} disabled={!canExport}>
                         Export PDF
+                    </button>
+                    <button className="export-btn" onClick={exportCSV} disabled={!canExport}>
+                        Export CSV
                     </button>
 
                     <select className="company-select" value={selectedId} onChange={handleChange}>
