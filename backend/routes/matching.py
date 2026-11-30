@@ -84,6 +84,7 @@ def stewardship_queue():
                     m.score::float AS score,
                     m.status,
                     CASE
+                        WHEN m.closed_by_match_id IS NOT NULL THEN 'Closed with match'
                         WHEN m.status = 'auto_accepted' THEN 'Auto'
                         ELSE COALESCE(reviewer.display_name, account.display_name, 'Deleted account')
                     END AS reviewer,
@@ -137,7 +138,105 @@ def discarded_matches():
 def get_reviewer_id(cur):
     return get_staff_person_id(cur, g.user["staff_external_id"])
 
-# sends a human-reviewed match back to the pending queue (Aayush)
+# resolves a card's source records to their final entities (Aayush)
+def resolve_match_pair(cur, left_source_id, right_source_id):
+    cur.execute(
+        """
+        SELECT e.id
+        FROM entity_source_records esr
+        JOIN entities e
+            ON e.id = esr.entity_id
+        WHERE esr.source_record_id IN (%s, %s)
+        """,
+        (left_source_id, right_source_id),
+    )
+
+    entities = cur.fetchall()
+
+    if len(entities) != 2:
+        return None
+
+    return [
+        get_final_entity(cur, entity["id"])
+        for entity in entities
+    ]
+
+# identifies other pending cards for the same final pair (Aayush)
+def find_related_pending_ids(cur, match_id, final_entities):
+    target = frozenset(entity["id"] for entity in final_entities)
+
+    cur.execute(
+        """
+        SELECT
+            id,
+            left_source_record_id,
+            right_source_record_id
+        FROM entity_matches
+        WHERE status = 'pending_review'
+          AND id <> %s
+        """,
+        (match_id,),
+    )
+
+    pending = cur.fetchall()
+    related_ids = []
+
+    for other in pending:
+        pair = resolve_match_pair(
+            cur,
+            other["left_source_record_id"],
+            other["right_source_record_id"],
+        )
+
+        if pair is None:
+            continue
+
+        other_pair = frozenset(entity["id"] for entity in pair)
+
+        if other_pair == target:
+            related_ids.append(other["id"])
+
+    return related_ids
+
+# closes duplicate pending cards without merging them (Aayush)
+def close_related_pending(
+    cur,
+    related_ids,
+    match_id,
+    status,
+    survivor_id,
+    reviewer_id,
+    user_id,
+):
+    if not related_ids:
+        return 0
+
+    cur.execute(
+        """
+        UPDATE entity_matches
+        SET
+            status = %s,
+            entity_id = %s,
+            reviewed_by_entity_id = %s,
+            reviewed_by_user_id = %s,
+            reviewed_at = now(),
+            closed_by_match_id = %s
+        WHERE id = ANY(%s::uuid[])
+          AND status = 'pending_review'
+        """,
+        (
+            status,
+            survivor_id,
+            reviewer_id,
+            user_id,
+            match_id,
+            related_ids,
+        ),
+    )
+
+    return cur.rowcount
+
+# reopens a decision and the pending cards it originally closed (Aayush)
 @bp.route('/api/matches/<match_id>/undo', methods=['POST'])
 @require_login
 def undo_match(match_id):
@@ -151,13 +250,14 @@ def undo_match(match_id):
 
     with get_db_connection() as conn:
         with conn.cursor() as cur:
-            # locks row so two people can't undo the same match at once
+            # locks the decision so two undo requests cannot change it together
             cur.execute(
                 """
                 SELECT
                     status,
                     entity_id,
-                    merged_entity_id
+                    merged_entity_id,
+                    closed_by_match_id
                 FROM entity_matches
                 WHERE id = %s
                 FOR UPDATE
@@ -173,13 +273,32 @@ def undo_match(match_id):
             if match["status"] not in {"confirmed", "rejected"}:
                 return jsonify({"error": "Match cannot be undone"}), 409
 
-            if not reverse_merge(
-                cur,
-                match_id,
-                match["entity_id"],
-                match["merged_entity_id"],
-            ):
-                return jsonify({"error": "Undo the later merge first"}), 409
+            if match["closed_by_match_id"] is None:
+                if not reverse_merge(
+                    cur,
+                    match_id,
+                    match["entity_id"],
+                    match["merged_entity_id"],
+                ):
+                    return jsonify({"error": "Undo the later merge first"}), 409
+
+                # reopens only cards still attached to this decision
+                cur.execute(
+                    """
+                    UPDATE entity_matches
+                    SET
+                        status = 'pending_review',
+                        entity_id = NULL,
+                        merged_entity_id = NULL,
+                        reviewed_by_entity_id = NULL,
+                        reviewed_by_user_id = NULL,
+                        reviewed_at = NULL,
+                        closed_by_match_id = NULL
+                    WHERE closed_by_match_id = %s
+                      AND status IN ('confirmed', 'rejected')
+                    """,
+                    (match_id,),
+                )
 
             cur.execute(
                 """
@@ -190,7 +309,8 @@ def undo_match(match_id):
                     merged_entity_id = NULL,
                     reviewed_by_entity_id = NULL,
                     reviewed_by_user_id = NULL,
-                    reviewed_at = NULL
+                    reviewed_at = NULL,
+                    closed_by_match_id = NULL
                 WHERE id = %s
                 """,
                 (match_id,),
@@ -201,7 +321,7 @@ def undo_match(match_id):
                 "status": "pending_review",
             })
 
-# records reviewer's decision on an entity match (Aayush)
+# records a decision and closes pending cards for the same final pair (Aayush)
 @bp.route('/api/matches/<match_id>/decision', methods=['POST'])
 @require_login
 def decide_match(match_id):
@@ -221,7 +341,7 @@ def decide_match(match_id):
 
     with get_db_connection() as conn:
         with conn.cursor() as cur:
-            # locks row so two people can't decide the same match at once
+            # locks the card while its decision is being recorded
             cur.execute(
                 """
                 SELECT
@@ -248,26 +368,42 @@ def decide_match(match_id):
 
             reviewer_id = get_reviewer_id(cur)
 
-            if decision == "reject":
-                if match["status"] == "auto_accepted":
-                    if not reverse_merge(
-                        cur,
-                        match_id,
-                        match["entity_id"],
-                        match["merged_entity_id"],
-                    ):
-                        return jsonify({"error": "Undo the later merge first"}), 409
+            if decision == "reject" and match["status"] == "auto_accepted":
+                if not reverse_merge(
+                    cur,
+                    match_id,
+                    match["entity_id"],
+                    match["merged_entity_id"],
+                ):
+                    return jsonify({"error": "Undo the later merge first"}), 409
 
+            # resolves the pair before accepting a merge or after reversing one
+            final_entities = resolve_match_pair(
+                cur,
+                match["left_source_record_id"],
+                match["right_source_record_id"],
+            )
+
+            if final_entities is None:
+                return jsonify({"error": "Match entities could not be resolved"}), 500
+
+            related_ids = find_related_pending_ids(
+                cur,
+                match_id,
+                final_entities,
+            )
+
+            if decision == "reject":
                 cur.execute(
                     """
                     UPDATE entity_matches
                     SET
                         status = 'rejected',
+                        entity_id = NULL,
+                        merged_entity_id = NULL,
                         reviewed_by_entity_id = %s,
                         reviewed_by_user_id = %s,
-                        reviewed_at = now(),
-                        entity_id = NULL,
-                        merged_entity_id = NULL
+                        reviewed_at = now()
                     WHERE id = %s
                     """,
                     (
@@ -277,35 +413,21 @@ def decide_match(match_id):
                     ),
                 )
 
+                closed = close_related_pending(
+                    cur,
+                    related_ids,
+                    match_id,
+                    "rejected",
+                    None,
+                    reviewer_id,
+                    g.user["id"],
+                )
+
                 return jsonify({
                     "match_id": match_id,
                     "status": "rejected",
+                    "closed": closed,
                 })
-
-            # resolves the original pair before following existing merges
-            cur.execute(
-                """
-                SELECT e.id
-                FROM entity_source_records esr
-                JOIN entities e
-                    ON e.id = esr.entity_id
-                WHERE esr.source_record_id IN (%s, %s)
-                """,
-                (
-                    match["left_source_record_id"],
-                    match["right_source_record_id"],
-                ),
-            )
-
-            entities = cur.fetchall()
-
-            if len(entities) != 2:
-                return jsonify({"error": "Match entities could not be resolved"}), 500
-
-            final_entities = [
-                get_final_entity(cur, entity["id"])
-                for entity in entities
-            ]
 
             left, right = final_entities
 
@@ -317,7 +439,6 @@ def decide_match(match_id):
             if left["id"] == right["id"]:
                 survivor = left
             else:
-                # uses final records instead of the original pair
                 survivor, duplicate = sorted(
                     final_entities,
                     key=lambda entity: (
@@ -366,10 +487,22 @@ def decide_match(match_id):
                 ),
             )
 
+            closed = close_related_pending(
+                cur,
+                related_ids,
+                match_id,
+                "confirmed",
+                survivor["id"],
+                reviewer_id,
+                g.user["id"],
+            )
+
             return jsonify({
                 "match_id": match_id,
                 "status": "confirmed",
+                "closed": closed,
             })
+
 
 # def merge_companies(cur, survivor_id, duplicate_id):
 #     # Makes sure there are no connecting edges (there shouldn't be)
