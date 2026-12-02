@@ -21,6 +21,8 @@ from auth import require_login
 from email_sender import send_email
 import json
 
+# Allow the front end to call /api/* endpoints from the specified origins. falls back to localhost:5173 if no env variable is set. 
+# Primarly for Render deployment.
 app = Flask(__name__)
 origins = [o.strip().rstrip("/") for o in os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
 CORS(app, resources={r"/api/*": {"origins":origins}})

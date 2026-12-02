@@ -1,5 +1,5 @@
 # Loads Kuali Researcher data into the database. This script is intended to be run as a one-time operation to populate the database with existing Kuali Researcher data.
-# Emmanuel Koshy
+# Author: Emmanuel Koshy
 
 import json
 import os
@@ -14,6 +14,7 @@ DATABASE_URL = os.environ["DATABASE_URL"]
 AWARDS_FILE = Root /"db" / "awards" / "awards.json"
 SPONSORS_FILE = Root / "db" / "awards" / "sponsors.json"
 
+# map MSU Kuali unit numbers to the corresponding MSU unit.
 KUALI_UNITS = {
     "10-4410": "dept_me",
     "10-4420": "dept_ece",
@@ -31,6 +32,7 @@ def read_json_file(path):
 def normalize_name(name):
     return name.strip().lower()
 
+# Insert a record into the source_records table and return the id of the inserted record.
 def insert_kuali_source_record(cur, source_table, source_pk, payload):
     cur.execute(
         f"""
@@ -54,6 +56,7 @@ def entities_by_name(cur, entity_type):
     )
     return dict(cur.fetchall())
 
+# maps MSU Kuali unit codes to the corresponding entity id 
 def units_by_code(cur):
     cur.execute(
         """
@@ -65,6 +68,7 @@ def units_by_code(cur):
     )
     return dict(cur.fetchall())
 
+# Clear all Kuali Researcher data from the database. This is intended to be run before loading new Kuali Researcher data.
 def clear_kuali(cur):
     kuali_records = "SELECT id FROM source_records WHERE source_system = 'kuali'"
     cur.execute(f"""
@@ -81,7 +85,7 @@ def clear_kuali(cur):
         )
     """)
     cur.execute("DELETE FROM source_records WHERE source_system = 'kuali'")
-
+# Load sponsor data into the database and return a mapping of sponsor codes to entity ids.
 def load_sponsors(cur, sponsors):
     sponsor_entities = {}
 
@@ -105,7 +109,7 @@ def load_sponsors(cur, sponsors):
             ),
         )
         entity_id = cur.fetchone()[0]
-
+        # Insert a record into the entity_source_records table to link the entity to the source record.
         cur.execute(
             "INSERT INTO entity_source_records (entity_id, source_record_id) VALUES (%s,%s)",
             (entity_id, source_id),
@@ -113,7 +117,7 @@ def load_sponsors(cur, sponsors):
         sponsor_entities[sponsor["sponsorCode"]] = entity_id
     
     return sponsor_entities
-
+# Determine the company associated with an award. The company is determined by the sponsor code, cost shares, or industry partners.
 def award_company(award, sponsor_names, companies):
     sponsor = sponsor_names[award["sponsorCode"]]
     if sponsor in companies:
@@ -129,6 +133,8 @@ def award_company(award, sponsor_names, companies):
 
     return None
 
+# Load award data into the database. Each award is associated with a company, a principal investigator, and a unit.
+# The award is inserted into the activities table with the correct attributes.
 def load_awards(cur, awards, sponsors, companies, people, units):
     sponsor_names = {s["sponsorCode"]: s["sponsorName"] for s in sponsors}
 
