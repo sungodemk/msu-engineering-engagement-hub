@@ -203,12 +203,13 @@ function CompanyReport({ company, owner, c_contacts = [], activities = [], capst
                         rows={research_awards}
                         empty="No research awards on record"
                         columns={[
-                            { label: 'Title', width: '25%', value: (a) => a.title }, 
+                            { label: 'Title', width: '20%', value: (a) => a.title }, 
                             { label: 'PI', width: '15%', value: (a) => (a.pi ?? null) }, 
-                            { label: 'Total Amount', width: '15%', value: (a) => fmtMoney(a.total_amount ?? null) },
+                            { label: 'Total Amount', width: '10%', value: (a) => fmtMoney(a.total_amount ?? null) },
                             { label: 'Lead Unit', width: '15%', value: (a) => (a.lead_unit ?? null) }, 
-                            { label: 'Status', width: '15%', value: (a) => a.status},
-                            { label: 'Research Date', width: '15%', value: (a) => fmtDate(a.date ?? null) },
+                            { label: 'Status', width: '10%', value: (a) => a.status},
+                            { label: 'Start Date', width: '15%', value: (a) => fmtDate(a.start_date ?? null) },
+                            { label: 'End Date', width: '15%', value: (a) => fmtDate(a.end_date ?? null) },
                         ]}
                     />
                 </Section>

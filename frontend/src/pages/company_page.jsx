@@ -721,7 +721,7 @@ function CompanyPage() {
                             <thead>
                                 <tr>
                                     <th>MSU Unit</th>
-                                    <th>Owner</th>
+                                    <th>Assignee</th>
                                     <th>Subject</th>
                                     <th>Status</th>
                                 </tr>
@@ -771,19 +771,18 @@ function CompanyPage() {
                         <table className='company-table'>
                             <thead>
                                 <tr>
-                                    <th>Award ID</th>
                                     <th>Title</th>
                                     <th>PI</th>
                                     <th>Lead Unit</th>
                                     <th>Amount</th>
                                     <th>Status</th>
-                                    <th>Date</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {allResearchAwards.map(award => (
                                     <tr key={award.id}>
-                                        <td>{award.award_id}</td>
                                         <td>{award.title}</td>
                                         <td className="PI" onClick={() => navigate(`/persons/${award.pi_entity_id}`)}>
                                             <Link to={`/persons/${award.pi_entity_id}`} className="cp-person-name">
@@ -805,7 +804,8 @@ function CompanyPage() {
                                                     </div>
                                                 </td>
                                         )}
-                                        <td className="research_date">{award.date ? new Date(award.date).toLocaleDateString('en-US', {timeZone: 'America/New_York'}) : 'N/A'}</td>
+                                        <td className="research_date">{award.start_date ? new Date(award.start_date).toLocaleDateString('en-US', {timeZone: 'America/New_York'}) : 'N/A'}</td>
+                                        <td className="research_date">{award.end_date ? new Date(award.end_date).toLocaleDateString('en-US', {timeZone: 'America/New_York'}) : 'N/A'}</td>
                                     </tr>
                                 ))} 
                             </tbody>
