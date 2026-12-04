@@ -54,13 +54,56 @@ Major functions:
 
 
 
-Stewardship Que:
+Stewardship Queue:
+This page (named Match Review in the sidebar) is made by Aayush Jagtap. It is where staff decide whether two records from different sources (Salesforce, Kuali, Handshake, and seperate spreadsheets) are the same company or person. 
+Each card shows both records side by side, with the match score and the reasons behind it (for example same email, shared degree, same city). Staff can Accept or Reject each card. Accepting merges the two records so every page shows them as one, and rejecting keeps them separate. 
+The Recently Reviewed table lists every decision and who made it, and any staff decision can be undone. The Discarded Matches page shows the highest scoring pairs the matcher rejected, so staff can still accept one if the matcher got it wrong. 
+
+Fixtures and major functions: 
+Match Review uses the matches stored when the seed runs: 
+- Person matches from person_matcher.py, which compares people with the same last name and scores them on first name, city, degree, current employer, email and class year. 
+- Person pairs scoring 0.90 or higher are auto-accepted and merged. Pairs from 0.60 up to 0.90 go to the queue, and pairs below 0.60 go to Discarded Matches. 
+- A match on only a first initial always goes to the queue. 
+- Decisions already made by staff are kept when the matcher runs again. 
+
+Major functions: 
+- stewardship_queue(): 
+    Gets the pending cards and the Recently Reviewed list for the page. 
+- discarded_matches(): 
+    Gets the 25 highest scoring auto-rejected matches. 
+- decide_match(match_id): 
+    Records an Accept or Reject from the logged-in user. Accept merges the two records into the Salesforce record, or the lower ID if neither is from Salesforce. Rejecting an auto-accepted match reverses its merge first. Both decisions also close any other pending cards for the same pair. 
+- undo_match(match_id): 
+    Sends a decision back to pending, moves any merged data back, and reopens the cards that decision closed. 
+- merge_persons(survivor_id, duplicate_id, match_id): 
+    Moves the duplicate person's activities, job history, degrees and capstone teams onto the surviving record, and marks the duplicate as merged. 
+- reverse_merge(match_id, survivor_id, merged_entity_id): 
+    Uses the merge log (the entity_merge_moves table) to move every row back to where it was before the merge. If a later merge built on this one, the later merge has to be undone first. 
+- find_related_pending_ids(match_id, final_entities): 
+    Finds other pending cards whose two records now point to the same pair, so they close together with the decision. 
+- rescore_person(entity_id) / rescore_company(entity_id): 
+    Rescores a record's pairs after the record is edited on its page. Only machine decisions change, so staff decisions are kept, and a rescored pair goes to the queue instead of merging automatically.
 
 Portfolio:
 
 Graphs (Relationship/Temporal):
 
 Dashboard:
+
+Profile Page:
+This page is made by Aayush Jagtap, the user can get access to it from the sidebar. 
+It shows the signed-in user's account details, their linked staff record, and the companies they follow. The follow button on company pages and the Following list in the sidebar use the same follows. 
+Follows are stored by the company's source record instead of its internal ID, so they survive a reseed and still point to the right company after a merge. 
+
+Major functions: 
+- get_profile(): 
+    Gets the signed-in user's email, name, role and linked staff person. 
+- list_follows(): 
+    Gets the companies the user follows, showing each merged company once. 
+- follow_company(): 
+    Follows a company using its source record. 
+- unfollow_company(company_id): 
+    Removes every follow that now points to the same merged company.
 
 Resend instructions: 
 The website uses Resend for the email sending system that sends users email such as account activated comfirmation, reset password. For the future, can also add a feature that when an account was deleted and it will send the user a message such as, "Your account has been removed from the MSU Engineering Engagement Hub". Although I Zhixiang Miao finished a basic template of that feature, but it can only send the email to the same user who signed into the Resend. 
@@ -83,12 +126,12 @@ Add new users by admins:
 ## Authors and acknowledgment
 Emmanuel Koshy
 Zhixiang Miao
-...
+Aayush Jagtap
 ...
 
 ## Sponsor acknowledgment
-Bob ...
-Mike ...
+Bob Irland
+Mike Wallace
 Dean ... 
 
 ## License
