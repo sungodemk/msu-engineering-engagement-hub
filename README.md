@@ -80,12 +80,16 @@ this page was made by Emmanuel Koshy. The user can get to any person's page thro
 Inside the person page, the user can see a person's details like their current title, company, location, email, and the MSU staff member who owns the relationship. The user can also see the alumni record (degrees, college, class year), the capstone projects they were a part of, a engagement summary, their affiliation history, and their activity history from all data sources.
 
 Major functions:
+- list_persons():
+    list all people and their current affiliations and award types.
 - get_person(person_id):
     Gets the person's details, current affiliation, affiliation history, activities, relationship owner, degrees and capstone projects linked to each persons ID. This includes data from any records merged into this persons ID.
 - get_notes(person_id):
     Gets all notes for the person (newest). Notes are tied to the person's source record instead of their entity ID, so they are kept when the seed runs again or records are merged.
 - add_note(person_id):
     Saves a note with a date, title and body from the user. This requires the is user logged in.
+- delete_note(note_id):
+    delete a note that was created already
 - downloadPdf():
     Builds a PDF report of the person with react-pdf (PersonReport.jsx), including the alumni record, capstones, engagement summary, affiliation and activity history, and notes, with page numbers. The PDF library only loads when the button is clicked, so it does not slow down the page.
 

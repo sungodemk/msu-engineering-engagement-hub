@@ -14,7 +14,7 @@ from auth import require_login
 bp = Blueprint('person', __name__)
 
 
-# list all people and their current employers (Emmanuel)
+# list all persons with their current affiliation and award types (Emmanuel)
 @bp.route ('/api/persons')
 def list_persons():
     with get_db_connection() as conn:
