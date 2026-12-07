@@ -13,7 +13,52 @@ The front end uses React with CSS. The back end is a Python Flask RESTful servic
 Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Requirements
+- Docker Desktop (it must be running before any docker command)
+- Git
+- The Firebase service-account key file (firebase-key.json), shared privately by the team. Never commit it.
+- Optional: a RESEND_API_KEY for password reset emails. Without it the app still runs and only prints a warning.
+
+Everything runs inside Docker, so Python, Node and Postgres do not need to be installed. Do not run npm install in the repo root.
+
+### Run it locally
+1. Clone the repository from MSU GitLab and open the project folder.
+2. Place firebase-key.json where docker-compose.yml expects it.
+3. Build and start everything, loading the synthetic data:
+```
+docker compose --profile seed up -d --build
+```
+4. Wait for the seed to finish. It is done when this shows "Stored person matches:":
+```
+docker compose logs seed --tail 5
+```
+5. Open http://localhost:5173 (the Flask backend runs on http://localhost:8080).
+
+A plain `docker compose up -d` starts the app with an empty database, so use `--profile seed` the first time and after every reset.
+
+### First admin account
+1. Sign up on the website. New accounts start as inactive viewers.
+2. Make your account an active admin in the database:
+```
+docker exec engagement-hub-db psql -U postgres -d engagement -c "UPDATE users SET role = 'admin', is_active = true WHERE email = 'your-email@msu.edu';"
+```
+3. After that, approve new accounts and assign roles from the Account Management page.
+
+### Reset the local database
+This wipes the local data and reloads the synthetic data. Accounts are wiped too, so repeat the first admin steps afterward.
+```
+docker compose down -v
+docker compose --profile seed up -d --build
+```
+
+### Shared database and deployment
+- The deployed site uses a Vercel frontend, a Render backend and a shared Supabase database. Pushing to main redeploys the code automatically.
+- New migrations are not applied automatically. After pushing a migration, apply it to Supabase with a .env file containing the Supabase DATABASE_URL:
+```
+docker compose run --rm migrate --migrations-dir /db/migrations --no-dump-schema up
+```
+- Never run `--profile seed` or a plain `docker compose up` while that .env file exists. That reseeds the shared database and wipes every Match Review decision.
+- Never commit the .env file.
 
 ## Use Cases 
 
