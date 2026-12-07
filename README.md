@@ -14,7 +14,7 @@ Depending on what you are making, it can be a good idea to include screenshots o
 ### Requirements
 - Docker Desktop (it must be running before any docker command)
 - Git
-- The Firebase service-account key file (firebase-key.json), shared privately by the team. Never commit it.
+- The Firebase service-account key file (firebase-key.json)
 - Optional: a RESEND_API_KEY for password reset emails. Without it the app still runs and only prints a warning.
 
 Everything runs inside Docker, so Python, Node and Postgres do not need to be installed. Do not run npm install in the repo root.
@@ -76,7 +76,7 @@ docker compose run --rm migrate --migrations-dir /db/migrations --no-dump-schema
 
 
 Persons:
-this page is made by Emmanuel Koshy. The user can get to any person's page through search or the relationship graph. 
+this page was made by Emmanuel Koshy. The user can get to any person's page through search or the relationship graph. 
 Inside the person page, the user can see a person's details like their current title, company, location, email, and the MSU staff member who owns the relationship. The user can also see the alumni record (degrees, college, class year), the capstone projects they were a part of, a engagement summary, their affiliation history, and their activity history from all data sources.
 
 Major functions:
