@@ -76,7 +76,7 @@ docker compose run --rm migrate --migrations-dir /db/migrations --no-dump-schema
 
 
 Persons:
-this page was made by Emmanuel Koshy. The user can get to any person's page through search or the relationship graph. 
+this page was made by Emmanuel Koshy. The user can get to any person's page through search, portfolio, or company page. 
 Inside the person page, the user can see a person's details like their current title, company, location, email, and the MSU staff member who owns the relationship. The user can also see the alumni record (degrees, college, class year), the capstone projects they were a part of, a engagement summary, their affiliation history, and their activity history from all data sources.
 
 Major functions:
@@ -92,8 +92,6 @@ Major functions:
 Dashboard:
 this page was made by Emmanuel Koshy. It gives the user one place to track companies they follow. The user opens the followed companies pop up from the right side to search their followed companies and filter by industry. For the selected companies, the user can switch between temporal graphs (activity over the years) and relationship graphs (contacts, MSU units and staff tied to the company), shown side by side. Underneath the graphs, a combined activity timeline lists every activity from the selected companies, which the user can filter by activity type and industry.
 
-Temporal and Relationship graph made by Alvin Zaka
-
 Major functions:
 - loadFollows():
     Gets the companies the logged-in user follows (/api/me/follows) and selects the first three so the page is not empty on first load.
@@ -104,14 +102,15 @@ Major functions:
 
 
 Company:
-This page is made by Zhixiang Miao, the user can get access any company page through portfolio page. 
-Inside the company page, the user can see details of the company like its location, owner, industrial details. 
-The user can also access the activities, tasks for MSU and their assignees, research awards, capstone teams, contact persons, and the graphs the user can use to visualize the activities throughout years with the company and the relationships with the company. 
+This page is made by Zhixiang Miao, the user can get access to any company page through portfolio page. 
+Inside the company page, the user can see specific details of the company like its location, relationship owner, and industry. 
+The user can also view the activities, tasks for MSU and their assignees, research awards, capstone teams, and company contacts.
+The graphs are also accessible to visualize the activities throughout years with the company and view the connecting relationships with the company. 
 
 Fixtures and major functions: 
 Company fixtures loads important fixtures for the company page: 
 - Contact dates which also includes the latest contact date. 
-- inbounds. 
+- inbound and outbound. 
 - Load data for activity timelines. 
 - Load data for tasks of MSU (or action items). 
 
@@ -131,11 +130,7 @@ Major functions:
 - active_research_awards(company_id):
     Loads all active research awards of the company page that matches the company_id. 
 - all_research_awards(company_id):
-    Loads all possible research awards for a specific company based on company_id. 
-            
-
-
-
+    Loads all possible research awards for a specific company based on company_id.
 
 Stewardship Queue:
 This page (named Match Review in the sidebar) is made by Aayush Jagtap. It is where staff decide whether two records from different sources (Salesforce, Kuali, Handshake, and seperate spreadsheets) are the same company or person. 
@@ -168,8 +163,68 @@ Major functions:
     Rescores a record's pairs after the record is edited on its page. Only machine decisions change, so staff decisions are kept, and a rescored pair goes to the queue instead of merging automatically.
 
 Portfolio:
+This page is made by Alvin Zaka, the user can access it from the sidebar and home page. The page displays a corporate portfolio of all the companies that have been added to the database. 
+The user can search for a company by name, and filter the results by name, industry, latest activity, and other criteria. Each company is displayed in rows with its name, industry, relationship owner, latest activity, total giving, active research, and recruiting events.
+Each of the columns can be sorted in ascending or descending order by clicking on the column header.
+A company is marked as dormant when it has no recorded activity in the last 365 days or no activity at all. Dormant companies are highlighted in the table, and the "Show Dormant Only" checkbox hides every other company besides dormant ones.
 
-Graphs (Relationship/Temporal):
+Major functions:
+- isDormant(lastActivityDate): 
+    Returns true if the date is empty or older than DORMANT_DAYS (365) days ago. 
+- getSortValue(company, key): 
+    Converts a column's value into something that can be compared: numbers for giving, research and recruiting, a timestamp for the last activity date, and lowercase text for everything else. Empty values return null so they sort last. 
+- handleSort(key): 
+    Sorts by the clicked column. Clicking the column that is already sorted flips between ascending and descending, and clicking a new column starts at ascending. 
+- arrow(key): 
+    Returns the ↑ or ↓ shown next to the header of the sorted column.
+
+Relationship Graph: 
+This graph was made by Alvin Zaka, and it is displayed in the relationship graph page and the company page. It is built with Cytoscape.js and shows four kinds of nodes: the company, MSU units, MSU staff, and contacts. 
+The arrows between the nodes point in the direction of the relationship. The breadth-first layout places the company at the base and the connected people and staff below it, with the MSU units above it. 
+The user can scroll to zoom and click and drag to move around. Clicking a node highlights it and lists everything it is connected to in the side panel, with → for outgoing and ← for incoming relationships. Clicking the empty background or "Clear selection" clears it. 
+The side panel also shows how many nodes of each type are in the graph, and the Fullscreen and Export PDF buttons. 
+
+Major functions:
+- RelationshipGraph({data}): 
+    Converts the nodes and edges into Cytoscape elements, applies the styles and layout, and registers the click handlers. It destroys the graph when the page is left. 
+- toggleFullscreen(): 
+    Enters or exits fullscreen for the graph and side panel. 
+- exportPDF(): 
+    Saves the whole graph (not just the visible part) as an image and downloads it as relationship_graph.pdf using jsPDF. 
+- ResizeObserver (inside useEffect): 
+    Resizes and refits the graph when its container changes size when going in or out of fullscreen.
+
+Temporal Graph (Engagement Timeline):
+This graph was made by Alvin Zaka, and it is displayed in the company page and the Engagement Timelines page. It displays the college's activity with the company over the years, so staff can see when a partnership is growing or slowing down. 
+There is one row for each type of activity the company has: Giving, Research Awards, Talent & Recruiting, Asks, Touchpoints and Tasks, each with a color and a count of the events shown. Events that happen on one day are shown as dots, and events with an end date (research awards) are shown as bars covering their duration. 
+A dashed line marks today. 
+Hovering over an event shows a tooltip with its type, description, amount and date. If the event is linked to another one (for example an ask that led to a gift), the linked event is circled and connected by a line. 
+The From and To dropdowns zoom in on a range of years, and Reset goes back to the full history. By default the range runs from the earliest activity (or the current year if earlier) to the latest activity (or the current year if later). If there is no activity yet, the page shows "No activity history yet."
+The Export PDF button saves the timeline as a PDF, and the Export CSV button downloads the company's activities as a spreadsheet. Both buttons are disabled until a company with activity is selected. (On temporal_page.js)
+
+Major functions: 
+- dateToX(date, minDate, maxDate, chartLeft, chartRight): 
+    Converts a date into a horizontal position on the chart. 
+- dotPosition(act): 
+    Gets the x and y position of an activity, used to draw the line between linked activities. 
+- showTooltip(e, activity): 
+    Saves the hovered activity and the mouse position so the tooltip can be displayed. 
+- tooltipTitle(activity, meta) / tooltipDescription(activity): 
+    Gets the tooltip title (sub type, or the category name) and the description (the notes). 
+- formatMonthYear(date): 
+    Formats a date like "Mar 2024" for the tooltip. 
+- handleFromChange(e) / handleToChange(e): 
+    Update the year range. If the chosen year would make the range invalid (From after To, or To before From), the other end moves with it.
+- handleChange(e) (temporal_page.js): 
+    Saves the company chosen in the dropdown, which loads that company's details and activities. 
+- inlineStyles(source, target) (temporal_page.js): 
+    Copies the computed styles (fill, stroke, font and so on) from the SVG onto its copy, one element at a time. This is needed because styles from the CSS file are lost when the SVG is converted to an image. 
+- exportPDF() (temporal_page.js): 
+    Copies the SVG, applies inlineStyles, draws it on a white canvas at twice the size, and saves it as a PDF named "{company name} timeline.pdf" using jsPDF. 
+- textFix(value) (temporal_page.js): 
+    Prepares a value for the CSV. Empty values become blank, and values containing a comma, quote or new line are wrapped in double quotes so the columns stay correct. 
+- exportCSV() (temporal_page.js): 
+    Downloads the company's activities as "{company name} activities.csv" with the columns occurred_on, ended_on, activity_type, sub_type, amount, status, and notes. A byte order mark is added at the start so accents and dashes in the notes display correctly in Excel.
 
 
 Profile Page:
