@@ -16,7 +16,17 @@ Depending on what you are making, it can be a good idea to include screenshots o
 Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### Use Case 1: Identifying Dormant Companies for Outreach
+
+**Example:** A Director of Communications is looking to identify dormant companies that may be worth reconnecting with. They can use the **Portfolio** and **Company** pages to review company information, examine graphs to understand engagement history, and generate **PDF reports** to support outreach decisions.
+
+### Use Case 2: Managing and Consolidating Company Relationships
+
+**Example:** A Relationship Manager is reviewing an organization's existing relationship with Michigan State University. They can use the **Stewardship Queue** to identify and merge duplicate company records, ensuring that the organization's information is consolidated and accurate. After resolving the duplicates, they can navigate to the **Company** page to review the updated information and gain a clearer understanding of the organization's relationship with MSU.
+
+### Use Case 3: Planning a Recruiting Event
+
+**Example:** A university staff member is organizing a recruiting event for a specific university unit and needs to identify relevant companies and individuals to invite. They can use the **Dashboard** to explore recruiting information and identify potential participants. They can then navigate through the **Company** and **Person** pages to review their connections to the unit and add notes to a person's record to document relevant information for the event.
 
 ## Technical Guide
 
