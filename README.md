@@ -77,24 +77,22 @@ docker compose run --rm migrate --migrations-dir /db/migrations --no-dump-schema
 
 Persons:
 this page is made by Emmanuel Koshy. The user can get to any person's page through search or the relationship graph. 
-Inside the person page, the user can see the person's details like their current title, company, location, email, and the MSU staff member who owns the relationship. The user can also see their alumni record (degrees, college, class year), the capstone projects they were part of, an engagement summary, their affiliation history, and their activity history across all data sources.
+Inside the person page, the user can see a person's details like their current title, company, location, email, and the MSU staff member who owns the relationship. The user can also see the alumni record (degrees, college, class year), the capstone projects they were a part of, a engagement summary, their affiliation history, and their activity history from all data sources.
 
 Major functions:
 - get_person(person_id):
-    Gets the person's details, current affiliation, affiliation history, activities, relationship owner, degrees and capstone projects linked to each persons ID. Includes data from any records merged into this persons ID.
+    Gets the person's details, current affiliation, affiliation history, activities, relationship owner, degrees and capstone projects linked to each persons ID. This includes data from any records merged into this persons ID.
 - get_notes(person_id):
-    Gets all notes for the person, newest first. Notes are tied to the person's source record instead of their entity ID, so they are kept when the seed runs again or records are merged.
+    Gets all notes for the person (newest). Notes are tied to the person's source record instead of their entity ID, so they are kept when the seed runs again or records are merged.
 - add_note(person_id):
     Saves a note with a date, title and body from the user. This requires the is user logged in.
-- delete_note(note_id):
-    Deletes a note from the person page. Requires login.
 - downloadPdf():
     Builds a PDF report of the person with react-pdf (PersonReport.jsx), including the alumni record, capstones, engagement summary, affiliation and activity history, and notes, with page numbers. The PDF library only loads when the button is clicked, so it does not slow down the page.
 
 Dashboard:
 this page was made by Emmanuel Koshy. It gives the user one place to track companies they follow. The user opens the followed companies pop up from the right side to search their followed companies and filter by industry. For the selected companies, the user can switch between temporal graphs (activity over the years) and relationship graphs (contacts, MSU units and staff tied to the company), shown side by side. Underneath the graphs, a combined activity timeline lists every activity from the selected companies, which the user can filter by activity type and industry.
 
-Temporal and Relationship graph data from the company routes, drawn with graph components made by Alvin Zaka
+Temporal and Relationship graph made by Alvin Zaka
 
 Major functions:
 - loadFollows():
