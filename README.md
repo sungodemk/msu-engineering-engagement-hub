@@ -4,7 +4,9 @@
 Michigan State University Engineering Engagement Hub 
 
 ## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Our Engineering Engagement Hub brings these sources into one connected view of every company and contact, through a single intuitive platform.
+Our system builds a relationship graph, through which partner connections between people, programs and university units are readily available. The temporal graph shows the college’s engagement with a company over an extended period, and summary of main touchpoints. This enables staff to quickly see when a partnership is growing or shutting down.
+The front end uses React with CSS. The back end is a Python Flask RESTful service backed by a PostgreSQL database. Cytoscape.js renders the relationship graphs.
 
 
 ## Visuals
@@ -127,12 +129,11 @@ Add new users by admins:
 Emmanuel Koshy
 Zhixiang Miao
 Aayush Jagtap
-...
+Alvin Zaka
 
 ## Sponsor acknowledgment
 Bob Irland
 Mike Wallace
-Dean ... 
 
 ## License
 For open source projects, say how it is licensed.
