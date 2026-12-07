@@ -15,7 +15,8 @@ Depending on what you are making, it can be a good idea to include screenshots o
 ## Installation
 Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-## Usage
+## Use Cases 
+
 ### Use Case 1: Identifying Dormant Companies for Outreach
 
 **Example:** A Director of Communications is looking to identify dormant companies that may be worth reconnecting with. They can use the **Portfolio** and **Company** pages to review company information, examine graphs to understand engagement history, and generate **PDF reports** to support outreach decisions.
@@ -30,7 +31,36 @@ Within a particular ecosystem, there may be a common way of installing things, s
 
 ## Technical Guide
 
+
 Persons:
+this page is made by Emmanuel Koshy. The user can get to any person's page through search or the relationship graph. 
+Inside the person page, the user can see the person's details like their current title, company, location, email, and the MSU staff member who owns the relationship. The user can also see their alumni record (degrees, college, class year), the capstone projects they were part of, an engagement summary, their affiliation history, and their activity history across all data sources.
+
+Major functions:
+- get_person(person_id):
+    Gets the person's details, current affiliation, affiliation history, activities, relationship owner, degrees and capstone projects linked to each persons ID. Includes data from any records merged into this persons ID.
+- get_notes(person_id):
+    Gets all notes for the person, newest first. Notes are tied to the person's source record instead of their entity ID, so they are kept when the seed runs again or records are merged.
+- add_note(person_id):
+    Saves a note with a date, title and body from the user. This Requires login.
+- delete_note(note_id):
+    Deletes a note from the person page. Requires login.
+- downloadPdf():
+    Builds a PDF report of the person with react-pdf (PersonReport.jsx), including the alumni record, capstones, engagement summary, affiliation and activity history, and notes, with page numbers. The PDF library only loads when the button is clicked, so it does not slow down the page.
+
+Dashboard:
+this page was made by Emmanuel Koshy. It gives the user one place to track companies they follow. The user opens the followed companies pop up from the right side to search their followed companies and filter by industry. For the selected companies, the user can switch between temporal graphs (activity over the years) and relationship graphs (contacts, MSU units and staff tied to the company), shown side by side. Underneath the graphs, a combined activity timeline lists every activity from the selected companies, which the user can filter by activity type and industry.
+
+Temporal and Relationship graph data from the company routes, drawn with graph components made by Alvin Zaka
+
+Major functions:
+- loadFollows():
+    Gets the companies the logged-in user follows (/api/me/follows) and selects the first three so the page is not empty on first load.
+- loadCompanyDetails(company_id):
+    Gets the temporal and relationship data for each selected company. Each company is only fetched once, so switching selections or      graph types does not repeat requests.
+- colorFor(company_id):
+    Gives each selected company a color based on its position in the selection, used in the legend, graph cards and combined activity timeline.
+
 
 Company:
 This page is made by Zhixiang Miao, the user can get access any company page through portfolio page. 
@@ -145,6 +175,4 @@ Alvin Zaka
 Bob Irland
 Mike Wallace
 
-## License
-For open source projects, say how it is licensed.
 
