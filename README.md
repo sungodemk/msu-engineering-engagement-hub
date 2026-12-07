@@ -1,5 +1,3 @@
-# msu-engineering-engagement-hub
-
 ## Name
 Michigan State University Engineering Engagement Hub 
 
@@ -175,7 +173,6 @@ Portfolio:
 
 Graphs (Relationship/Temporal):
 
-Dashboard:
 
 Profile Page:
 This page is made by Aayush Jagtap, the user can get access to it from the sidebar. 
@@ -204,8 +201,6 @@ To make it fully work and send email to any user, do the following:
 
 
 ## Roadmap
-If you have ideas for features not yet implemented.(i.e. MCP...)
-
 Add new users by admins:
 - Add a page in account management page that the admin can manually sign up an account for the new user who needs to access the website, after successfully signed up an account for the new user and assigned the role, an notification email should be sent into the email address that was used for sign up. Then the account can only be activated after the added user verified using the link provided in the email. 
 
