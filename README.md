@@ -42,7 +42,7 @@ Major functions:
 - get_notes(person_id):
     Gets all notes for the person, newest first. Notes are tied to the person's source record instead of their entity ID, so they are kept when the seed runs again or records are merged.
 - add_note(person_id):
-    Saves a note with a date, title and body from the user. This Requires login.
+    Saves a note with a date, title and body from the user. This requires the is user logged in.
 - delete_note(note_id):
     Deletes a note from the person page. Requires login.
 - downloadPdf():
