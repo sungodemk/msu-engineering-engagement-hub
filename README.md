@@ -21,7 +21,7 @@ Everything runs inside Docker, so Python, Node and Postgres do not need to be in
 
 ### Run it locally
 1. Clone the repository from MSU GitLab and open the project folder.
-2. Place firebase-key.json where docker-compose.yml expects it.
+2. Place firebase-key.json in the backend folder.
 3. Build and start everything, loading the synthetic data:
 ```
 docker compose --profile seed up -d --build
