@@ -8,7 +8,7 @@ The front end uses React with CSS. The back end is a Python Flask RESTful servic
 
 
 ## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/sungodemk/msu-engineering-engagement-hub?utm_source=readme&utm_medium=badge)
 
 ## Installation
 ### Requirements
@@ -19,10 +19,20 @@ Depending on what you are making, it can be a good idea to include screenshots o
 
 Everything runs inside Docker, so Python, Node and Postgres do not need to be installed. Do not run npm install in the repo root.
 
+## Firebase Admin Key (required for login)
+The backend uses a Firebase service account key to verify user logins. This key is a secret, so it is **not** in the repo. Each developer needs a copy in their local `backend/` folder.
+
+### Get access to the Firebase project
+1. Go to firebase and create an account 
+2. Set up new project 
+3. Create a console and go to the authorization tab and generate a Key 
+(Only one Team member needs to do this and send key to anyone who needs it)
+
 ### Run it locally
-1. Clone the repository from MSU GitLab and open the project folder.
-2. Place firebase-key.json in the backend folder.
-3. Build and start everything, loading the synthetic data:
+1. Create firebase account
+2. Clone the repository from MSU GitLab and open the project folder. 
+3. Place firebase-key.json in the backend folder.
+4. Build and start everything, loading the synthetic data:
 ```
 docker compose --profile seed up -d --build
 ```
