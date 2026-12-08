@@ -12,7 +12,6 @@
   "dependencies": {
     "@react-pdf/renderer": "^4.9.0",
     "cytoscape": "^3.34.4",
-    "cytoscape-fcose": "^2.2.0",
     "firebase": "^13.0.0",
     "jspdf": "^4.2.1",
     "react": "^19.2.8",

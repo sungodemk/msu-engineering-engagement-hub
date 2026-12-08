@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { jsPDF } from 'jspdf';
 import cytoscape from 'cytoscape';
-import fcose from 'cytoscape-fcose';
 import '../css/relationship.css';
-
-cytoscape.use(fcose);
 
 const TYPE_COLORS = {
     company: '#3b7a9c',
